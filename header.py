@@ -1,0 +1,37 @@
+# Load the data and libraries
+import pandas as pd
+import numpy as np
+# from scipy import stats
+# import matplotlib.pyplot as plt
+# plt.style.use('seaborn-whitegrid')
+
+def laplace_mech(v, sensitivity, epsilon):
+    return v + np.random.laplace(loc=0, scale=sensitivity / epsilon)
+
+def gaussian_mech(v, sensitivity, epsilon, delta):
+    return v + np.random.normal(loc=0, scale=sensitivity * np.sqrt(2*np.log(1.25/delta)) / epsilon)
+
+def pct_error(orig, priv):
+    return np.abs(orig - priv)/orig * 100.0
+
+def laplace_mech(v, sensitivity, epsilon):
+    return v + np.random.laplace(loc=0, scale=sensitivity / epsilon)
+
+# Sens must be L1 sens of vector
+def laplace_mech_vec(vec, sensitivity, epsilon):
+    return [v + np.random.laplace(loc=0, scale=sensitivity / epsilon) for v in vec]
+
+def gaussian_mech(v, sensitivity, epsilon, delta):
+    return v + np.random.normal(loc=0, scale=sensitivity * np.sqrt(2*np.log(1.25/delta)) / epsilon)
+
+# Sens must be L2 sens of vector
+# Or L1, but thas worse
+def gaussian_mech_vec(vec, sensitivity, epsilon, delta):
+    return [v + np.random.normal(loc=0, scale=sensitivity * np.sqrt(2*np.log(1.25/delta)) / epsilon) for v in vec]
+
+def pct_error(orig, priv):
+    return np.abs(orig - priv)/orig * 100.0
+
+fraudTest = pd.read_csv("data/large/fraudTest.csv")
+fraudTrain = pd.read_csv("data/large/fraudTrain.csv")
+fraudAll = pd.concat([fraudTest, fraudTrain], axis=0)
