@@ -26,10 +26,14 @@ def noisy_col_avg(df, col, epsilon, rg=range(1, 1000)):
     return noisy_avg
 
 def noisy_tar_avg(df, epsilon, target="all"):
-    match target:
-        case "all":
-            filtered_df = df
-        case ""
+    if target == "all":
+        pass
+    elif target.count("/") == 2:
+        target_day= pd.to_datetime(target).date()
+        df = df[df['trans_date_trans_time'].dt.date == target_day]
+    elif target.count("/") == 1:
+        target_month= pd.to_datetime(target,  format="%m/%y").date()
+        df = df[df['trans_date_trans_time'].dt.date == target_day]
     # day = pd.to_datetime(target).to_period(p)
     # day_df = df[fraudTest['trans_date_trans_time'].dt.to_period(p)== day]
 
