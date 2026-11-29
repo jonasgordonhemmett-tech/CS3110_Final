@@ -1,4 +1,5 @@
 from header import *
+from datetime import date
 
 # def avg_amt(epsilon):
 #     noisy_sum = laplace_mech(fraudAll['amt'].sum(), sensitivity=120, epsilon=epsilon/2)
@@ -32,8 +33,20 @@ def noisy_tar_avg(df, epsilon, target="all"):
         target_day= pd.to_datetime(target).date()
         df = df[df['trans_date_trans_time'].dt.date == target_day]
     elif target.count("/") == 1:
-        target_month= pd.to_datetime(target,  format="%m/%y").date()
-        df = df[df['trans_date_trans_time'].dt.date == target_day]
+        target_month= pd.to_datetime(target,  format="%m/%y").to_period("M")
+        df = df[df['trans_date_trans_time'].dt.to_period("M") == target_month]
+    elif len(target) == 2:
+        current_year = date.today().year
+        if target > current_year:
+            raise ValueError("Invalid year!")
+        else:
+            target_year = 2000 + int(target)
+            df = df[df['trans_date_trans_time'].dt.year == target_year]
+    elif len(target) == 4 and target.isdigit:
+        target_year = int(target)
+        df = df[df['trans_date_trans_time'].dt.year == target_year]
+
+    return noisy_col_avg(df, "amt", epsilon, rg=range(1, 25000, 10))
     # day = pd.to_datetime(target).to_period(p)
     # day_df = df[fraudTest['trans_date_trans_time'].dt.to_period(p)== day]
 
@@ -42,5 +55,10 @@ def noisy_tar_avg(df, epsilon, target="all"):
 # print(f"True avg amt: {fraudTest['amt'].mean()}")
 # print(f"Noisy avg amt: {noisy_col_avg(fraudTest, 'amt', 1, rg=range(1, 25000, 10))}")
 
-noisy_day_avg(fraudTest, "2020-06-21", 1)
-noisy_day_avg(fraudTest, "2020-06-21", 1)
+noisy_tar_avg(fraudTest,1, "20")
+noisy_tar_avg(fraudTest,1, "2020")
+noisy_tar_avg(fraudTest,1, "11/2020")
+noisy_tar_avg(fraudTest,1, "2/11/2020")
+
+
+
