@@ -16,5 +16,7 @@ def noisy_avg_amt(df, epsilon):
     
     return noisy_avg
 
-print(f"True avg amt: {fraudTest['amt'].mean()}")
-print(f"Noisy avg amt: {noisy_avg_amt(fraudTest, 1)}")
+# print(f"True avg amt: {fraudTest['amt'].mean()}")
+# print(f"Noisy avg amt: {noisy_avg_amt(fraudTest, 1)}")
+
+print(fraudTest.groupby(fraudTest['trans_date_trans_time'].dt.day)["amt"].sum())
