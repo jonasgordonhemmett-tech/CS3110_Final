@@ -25,8 +25,13 @@ def noisy_col_avg(df, col, epsilon, rg=range(1, 1000)):
     
     return noisy_avg
 
+def noisy_day_avg(df, day, epsilon):
+    day = pd.to_datetime(day).date()
+    day_df = df[fraudTest['trans_date_trans_time'].dt.date == day]
 
-print(f"True avg amt: {fraudTest['amt'].mean()}")
-print(f"Noisy avg amt: {noisy_col_avg(fraudTest, 'amt', 1, rg=range(1, 25000, 10))}")
+    print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
-# print(fraudTest.groupby(fraudTest['trans_date_trans_time'].dt.day)["amt"].sum())
+# print(f"True avg amt: {fraudTest['amt'].mean()}")
+# print(f"Noisy avg amt: {noisy_col_avg(fraudTest, 'amt', 1, rg=range(1, 25000, 10))}")
+
+noisy_day_avg(fraudTest, "2020-06-21", 1)
