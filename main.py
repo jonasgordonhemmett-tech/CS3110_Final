@@ -47,8 +47,7 @@ def do_noisy_tar_avg(df, epsilon, tDate="all", tMerchant="all", positive=True):
     
     noisy_col_avg = do_noisy_col_avg(df, "amt", epsilon, rg=range(1, 25000, 10))
 
-    if positive:
-        if noisy_col_avg < 0:
+    if positive and noisy_col_avg < 0:
             noisy_col_avg = 0
 
     return noisy_col_avg
