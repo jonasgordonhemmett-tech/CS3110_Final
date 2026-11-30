@@ -28,21 +28,31 @@ def do_noisy_col_avg(df, cols, epsilon, rg=range(1, 1000)):
 
 def do_noisy_tar_avg(df, epsilon, tDate="all", tMerchant="all", positive=True):
     if tMerchant != "all":
-        df = df[df["merchant"] == tMerchant]
-
+        if tMerchant in df["merchant"]:
+            df = df[df["merchant"] == tMerchant]
+        else:
+            print("Merchant not found!")
+            return None
     if tDate == "all":
         pass
-    elif tDate.count("/") == 2:
-        target_day= pd.to_datetime(tDate).date()
-        df = df[df['trans_date_trans_time'].dt.date == target_day]
-    elif tDate.count("/") == 1:
-        target_month= pd.to_datetime(tDate,  format="%m/%Y").to_period("M")
-        df = df[df['trans_date_trans_time'].dt.to_period("M") == target_month]
-    elif len(tDate) == 4:
-        target_year = int(tDate)
-        df = df[df['trans_date_trans_time'].dt.year == target_year]
-    else:
-        raise ValueError(f"Invalid date!: {tDate}")
+
+    try:
+        if tDate.count("/") == 2:
+            target_day= pd.to_datetime(tDate).date()
+            df = df[df['trans_date_trans_time'].dt.date == target_day]
+        elif tDate.count("/") == 1:
+            target_month= pd.to_datetime(tDate,  format="%m/%Y").to_period("M")
+            df = df[df['trans_date_trans_time'].dt.to_period("M") == target_month]
+        elif len(tDate) == 4:
+            target_year = int(tDate)
+            df = df[df['trans_date_trans_time'].dt.year == target_year]
+        else:
+            raise Exception
+    except:
+        print("invalid  not found!")
+        return None
+    
+    if 
 
     
     noisy_col_avg = do_noisy_col_avg(df, "amt", epsilon, rg=range(1, 25000, 10))
