@@ -34,9 +34,10 @@ def do_noisy_tar_avg(df, epsilon, tDate="all", tMerchant="all", positive=True):
             print("Merchant not found!")
             return None
 
-    now_day = pd.Timestamp.now()
-    now_month = now_day.to_period("M")
-    now_year = now_day.year
+    now = pd.Timestamp.now()
+    now_day = now.date()
+    now_month = now.to_period("M")
+    now_year = now.year
     if not tDate == "all":
         try:
             if tDate.count("/") == 2:
