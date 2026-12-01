@@ -69,7 +69,7 @@ def do_noisy_col_max(df, cols, epsilon):
     noisy_max = max_of_col(df, cols, epsilon)
     return noisy_max
 
-def do_noisy_tar_avg(df, epsilon, fun, tDate="all", tMerchant="all", positive=True):
+def do_noisy_tar_fun(df, epsilon, fun, tDate="all", tMerchant="all", positive=True):
     if tMerchant != "all":
         if tMerchant in df["merchant"].values:
             df = df[df["merchant"] == tMerchant]
@@ -110,12 +110,10 @@ def do_noisy_tar_avg(df, epsilon, fun, tDate="all", tMerchant="all", positive=Tr
             print("Invalid Date!")
             return None
     
-    
-
     match fun:
         case "avg":
             noisy_col_val = do_noisy_col_avg(df, "amt", epsilon, rg=range(1, 25000, 10))
-        case "num":
+        case "count":
             noisy_col_val = do_noisy_count(df, epsilon)
         case "max":
             noisy_col_val = do_noisy_col_max(df, "amt", epsilon)
@@ -129,12 +127,27 @@ def do_noisy_tar_avg(df, epsilon, fun, tDate="all", tMerchant="all", positive=Tr
 
     # print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
+def do_queries(df, epsilon=1, num_queries=5):
+    epsilon_i = epsilon / num_queries
+
+    while num_queries > 0:
+        fun_ops = ("avg, count, max")
+        fun_choice = ""
+        while fun_choice not in fun_ops:
+            fun_choice = input(f"What function would you like to use {fun_ops}: ")
+
+        val = do_noisy_tar_fun(df, epsilon_i, fun_choice)
+
+
+        if val is not None:
+            print(val)
+            num_queries -= 1
 
 # print(f"True avg amt: {fraudTest['amt'].mean()}")
 # print(f"Noisy avg amt: {noisy_col_avg(fraudTest, 'amt', 1, rg=range(1, 25000, 10))}")
 
-print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2020"))
-print(do_noisy_tar_avg(fraudTest,1, "max", tDate="2020"))
+print(do_noisy_tar_fun(fraudTest,1, "avg", tDate="2020"))
+print(do_noisy_tar_fun(fraudTest,1, "max", tDate="2020"))
 print(fraudTest[fraudTest["trans_date_trans_time"].dt.year == 2020]["amt"].max())
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="11/2020"))
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
