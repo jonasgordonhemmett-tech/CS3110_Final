@@ -127,7 +127,9 @@ def do_noisy_tar_fun(df, epsilon, fun, tDate="", tMerchant="", positive=True):
 
     # print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
-def do_queries(df, epsilon=1, num_queries=5):
+def do_queries(df, epsilon=1):
+    isinstance(1, int) and 1 > 0:
+    
     epsilon_i = epsilon / num_queries
 
     while num_queries > 0:
