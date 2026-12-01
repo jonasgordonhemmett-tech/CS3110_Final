@@ -42,17 +42,6 @@ def above_threshold(queries, df, T, epsilon):
     return -1 # the index of the last element
 
 
-def pick_b(epsilon, df, col, rg=range(1, 1000)):
-    def make_query(b):
-        def q(df):
-            # Return positive val if plateau is reached
-            sum1 = df[col].clip(lower=0, upper=b).sum() # sens of b, not 1
-            sum2 = df[col].clip(lower=0, upper=b-1).sum() # sens of b, not 1
-            return sum2 - sum1 # sens of 1, taking diff between 2 summations. 
-        return q
-    queries = [make_query(b) for b in rg]
-    b = above_threshold(queries, df,T=0, epsilon=epsilon)
-    return b
 
 
 

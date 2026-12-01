@@ -6,6 +6,29 @@ from datetime import date
 #     noisy_count = laplace_mech(len(fraudAll), sensitivity=1, epsilon=epsilon/2)
 #     return noisy_sum / noisy_count
 
+def pick_b(epsilon, df, col, rg=range(1, 1000)):
+    def make_query(b):
+        def q(df):
+            # Return positive val if plateau is reached
+            sum1 = df[col].clip(lower=0, upper=b).sum() # sens of b, not 1
+            sum2 = df[col].clip(lower=0, upper=b-1).sum() # sens of b, not 1
+            return sum2 - sum1 # sens of 1, taking diff between 2 summations. 
+        return q
+    queries = [make_query(b) for b in rg]
+    b = above_threshold(queries, df,T=0, epsilon=epsilon)
+    return b
+
+# def do_noisy_col_max(df, cols, epsilon):
+#     def score(option):
+#         return len(df[df[cols] == option])
+#     def report_noisy_max(R, score, sensitivity, epsilon):
+#     scores = [score(r) for r in R]
+#     noisy_scores = [laplace_mech(s, sensitivity=sensitivity, epsilon=epsilon) for s in scores]
+
+#     max_idx = np.argmax(noisy_scores)
+#     return R[max_idx]
+
+
 def do_noisy_col_sum(df, cols, epsilon, rg=range(1, 1000)):
     epsilon_i = epsilon/2
     b = rg[pick_b(epsilon_i, df, cols, rg)]
@@ -26,7 +49,7 @@ def do_noisy_col_avg(df, cols, epsilon, rg=range(1, 1000)):
     
     return noisy_avg
 
-def do_noisy_tar_avg(df, epsilon, tDate="all", tMerchant="all", positive=True):
+def do_noisy_tar_avg(df, epsilon, fun, tDate="all", tMerchant="all", positive=True):
     if tMerchant != "all":
         if tMerchant in df["merchant"].values:
             df = df[df["merchant"] == tMerchant]
@@ -69,25 +92,28 @@ def do_noisy_tar_avg(df, epsilon, tDate="all", tMerchant="all", positive=True):
     
     
 
-    
-    noisy_col_avg = do_noisy_col_avg(df, "amt", epsilon, rg=range(1, 25000, 10))
+    match fun:
+        case "avg":
+            noisy_col_val = do_noisy_col_avg(df, "amt", epsilon, rg=range(1, 25000, 10))
+        case "num":
+            noisy_col_val = do_noisy_count(df, epsilon)
 
-    if positive and noisy_col_avg < 0:
-            noisy_col_avg = 0
+    if positive and noisy_col_val < 0:
+        noisy_col_val = 0
 
-    return noisy_col_avg
+    return noisy_col_val
     # day = pd.to_datetime(target).to_period(p)
     # day_df = df[fraudTest['trans_date_trans_time'].dt.to_period(p)== day]
 
     # print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
+
 # print(f"True avg amt: {fraudTest['amt'].mean()}")
 # print(f"Noisy avg amt: {noisy_col_avg(fraudTest, 'amt', 1, rg=range(1, 25000, 10))}")
 
-print(do_noisy_tar_avg(fraudTest,1, tDate="2020"))
-print(do_noisy_tar_avg(fraudTest,1, tDate="11/2020"))
-print(do_noisy_tar_avg(fraudTest,1, tDate="2/11/2020"))
-print(do_noisy_tar_avg(fraudTest,1, tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
-
+print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2020"))
+print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="11/2020"))
+print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
+print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
 
 
