@@ -69,8 +69,8 @@ def do_noisy_col_max(df, cols, epsilon):
     noisy_max = max_of_col(df, cols, epsilon)
     return noisy_max
 
-def do_noisy_tar_fun(df, epsilon, fun, tDate="all", tMerchant="all", positive=True):
-    if tMerchant != "all":
+def do_noisy_tar_fun(df, epsilon, fun, tDate="", tMerchant="", positive=True):
+    if tMerchant != "":
         if tMerchant in df["merchant"].values:
             df = df[df["merchant"] == tMerchant]
         else:
@@ -81,7 +81,7 @@ def do_noisy_tar_fun(df, epsilon, fun, tDate="all", tMerchant="all", positive=Tr
     now_day = now.date()
     now_month = now.to_period("M")
     now_year = now.year
-    if not tDate == "all":
+    if not tDate == "":
         try:
             if tDate.count("/") == 2:
                 target_day= pd.to_datetime(tDate).date()
@@ -131,12 +131,15 @@ def do_queries(df, epsilon=1, num_queries=5):
     epsilon_i = epsilon / num_queries
 
     while num_queries > 0:
-        fun_ops = ("avg, count, max")
-        fun_choice = ""
-        while fun_choice not in fun_ops:
-            fun_choice = input(f"What function would you like to use {fun_ops}: ")
+        date_choice = input("What date would you like to use (yyyy, mm/yyyy, mm/dd/yyyy, blank for all): ")
+        merchant_choice = input("What merchant would you like to use (merchant name, blank for all merchants): ")
 
-        val = do_noisy_tar_fun(df, epsilon_i, fun_choice)
+        ops = ("avg", "count", "max")
+        fun_choice = ""
+        while fun_choice not in ops:
+            fun_choice = input(f"What function would you like to use? {ops}: ")
+
+        val = do_noisy_tar_fun(df, epsilon_i, fun_choice, tDate=date_choice, tMerchant=merchant_choice)
 
 
         if val is not None:
@@ -146,11 +149,11 @@ def do_queries(df, epsilon=1, num_queries=5):
 # print(f"True avg amt: {fraudTest['amt'].mean()}")
 # print(f"Noisy avg amt: {noisy_col_avg(fraudTest, 'amt', 1, rg=range(1, 25000, 10))}")
 
-print(do_noisy_tar_fun(fraudTest,1, "avg", tDate="2020"))
-print(do_noisy_tar_fun(fraudTest,1, "max", tDate="2020"))
-print(fraudTest[fraudTest["trans_date_trans_time"].dt.year == 2020]["amt"].max())
+# print(do_noisy_tar_fun(fraudTest,1, "avg", tDate="2020"))
+# print(do_noisy_tar_fun(fraudTest,1, "max", tDate="2020"))
+# print(fraudTest[fraudTest["trans_date_trans_time"].dt.year == 2020]["amt"].max())
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="11/2020"))
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
-
+do_queries(fraudTest)
 
