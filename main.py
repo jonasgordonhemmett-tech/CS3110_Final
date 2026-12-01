@@ -1,11 +1,7 @@
 from header import *
 from datetime import date
 
-# def avg_amt(epsilon):
-#     noisy_sum = laplace_mech(fraudAll['amt'].sum(), sensitivity=120, epsilon=epsilon/2)
-#     noisy_count = laplace_mech(len(fraudAll), sensitivity=1, epsilon=epsilon/2)
-#     return noisy_sum / noisy_count
-
+# Functions from HW assignments
 def pick_b(epsilon, df, col, rg=range(1, 1000)):
     def make_query(b):
         def q(df):
@@ -18,6 +14,27 @@ def pick_b(epsilon, df, col, rg=range(1, 1000)):
     b = above_threshold(queries, df,T=0, epsilon=epsilon)
     return b
 
+
+def max_of_col(df, column, epsilon, T=0):
+    def make_query(b, column):
+        def q(df):
+            # Number of people greater than b
+            count = len(df[df[column] > b])
+
+            # above_threshold finds the first query that is above the treshold, so to find the first query below the threshold multiply the count by -1
+            # Values increase until they reach 0
+            count *= -1
+            return count
+        return q
+    r = [i ** 2 for i in range(1500)] 
+
+    queries = [make_query(b, column) for b in r]
+
+    # Stops at the index of the first query with T People
+    idx = above_threshold(queries=queries, df=df, T=T, epsilon=epsilon)
+    return r[idx]   
+
+
 # def do_noisy_col_max(df, cols, epsilon):
 #     def score(option):
 #         return len(df[df[cols] == option])
@@ -28,7 +45,7 @@ def pick_b(epsilon, df, col, rg=range(1, 1000)):
 #     max_idx = np.argmax(noisy_scores)
 #     return R[max_idx]
 
-
+# New functions
 def do_noisy_col_sum(df, cols, epsilon, rg=range(1, 1000)):
     epsilon_i = epsilon/2
     b = rg[pick_b(epsilon_i, df, cols, rg)]
@@ -39,7 +56,6 @@ def do_noisy_count(df, epsilon):
     noisy_count = laplace_mech(len(df), 1, epsilon)
     return noisy_count
 
-
 def do_noisy_col_avg(df, cols, epsilon, rg=range(1, 1000)):
     epsilon_i = epsilon/2
 
@@ -48,6 +64,10 @@ def do_noisy_col_avg(df, cols, epsilon, rg=range(1, 1000)):
     noisy_avg = noisy_sum / noisy_count
     
     return noisy_avg
+
+def do_noisy_col_max(df, cols, epsilon):
+    noisy_max = max_of_col(df, cols, epsilon)
+    return noisy_max
 
 def do_noisy_tar_avg(df, epsilon, fun, tDate="all", tMerchant="all", positive=True):
     if tMerchant != "all":
@@ -97,6 +117,8 @@ def do_noisy_tar_avg(df, epsilon, fun, tDate="all", tMerchant="all", positive=Tr
             noisy_col_val = do_noisy_col_avg(df, "amt", epsilon, rg=range(1, 25000, 10))
         case "num":
             noisy_col_val = do_noisy_count(df, epsilon)
+        case "max":
+            noisy_col_val = do_noisy_col_max(df, "amt", epsilon)
 
     if positive and noisy_col_val < 0:
         noisy_col_val = 0
@@ -112,8 +134,10 @@ def do_noisy_tar_avg(df, epsilon, fun, tDate="all", tMerchant="all", positive=Tr
 # print(f"Noisy avg amt: {noisy_col_avg(fraudTest, 'amt', 1, rg=range(1, 25000, 10))}")
 
 print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2020"))
-print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="11/2020"))
-print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
-print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
+print(do_noisy_tar_avg(fraudTest,1, "max", tDate="2020"))
+print(fraudTest[fraudTest["trans_date_trans_time"].dt.year == 2020]["amt"].max())
+# print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="11/2020"))
+# print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
+# print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
 
 
