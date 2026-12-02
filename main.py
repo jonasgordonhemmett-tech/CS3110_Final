@@ -148,30 +148,28 @@ def do_queries(df, epsilon=1):
 
     while num_runs_choice > 0:
         ops = ["merchant", "date", ""]
+        group = False
         while True:
             group_choice = input(f"What would you like to groupby ({', '.join(ops) }blank for no groupby): ")
             if group_choice in ops:
                 break
 
-        if group_choice == date:
-            ops = ["day", "week", "month", "year"]\
-            
-            group_choice = input(f"What would you like to groupby ({', '.join(ops) }): ")
-            
-            if group_choice in ops:
-                break
+        if group_choice == "date":
+            group = True
+            ops = ["day", "week", "month", "year"]
+            while True:
+                group_choice = input(f"What would you like to groupby ({', '.join(ops) }): ")
+                
+                if group_choice in ops:
+                    break
+            print(group_choice[0].upper())
+            hist = df.groupby(df["trans_date_trans_time"].dt.to_period(group_choice[0].upper()))   
             
         elif group_choice:
-            df = df.groupby(group_choice)
+            group = True
+            hist = df.groupby(group_choice)
 
-            
 
-            if group_choice == "month":
-                hist = df.groupby(df["trans_date_trans_time"].dt.to_period("W"))
-            else:
-                hist = df.groupby([group_choice])
-            hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
-            print(hist_query)
 
         tDate = {"first": None, "second": None}
         for d in tDate:
@@ -205,6 +203,12 @@ def do_queries(df, epsilon=1):
 
         
         num_runs_choice -= 1
+
+        if group:
+            hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
+            print(hist_query)
+        else:
+            run_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate)
         
 
 
