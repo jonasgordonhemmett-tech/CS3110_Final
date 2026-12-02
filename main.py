@@ -162,7 +162,7 @@ def do_queries(df, epsilon=1):
                 
                 if group_choice in ops:
                     break
-            print(group_choice[0].upper())
+            # Turns choice into date type, then groups
             hist = df.groupby(df["trans_date_trans_time"].dt.to_period(group_choice[0].upper()))   
             
         elif group_choice:
@@ -185,6 +185,18 @@ def do_queries(df, epsilon=1):
                 else:
                     print("Invalid Date!")
 
+        tMerchants = []
+        while True:
+            merchant_choice = input(f"Filter by merchant (add merchant name, blank to skip): ")
+            if merchant_choice == "":
+                break
+            merchant_choice = confirm_merchant(df, merchant_choice)
+
+            if date_choice:
+                tMerchants.append(merchant_choice)
+            else:
+                print("Invalid merchant!")
+
         ops = ["amt", "is_fraud"]
         while True:
             col_choice = input(f"What column would you like to look at ({', '.join(ops)}): ")
@@ -201,7 +213,6 @@ def do_queries(df, epsilon=1):
             if fun_choice in ops:
                 break
 
-        
         num_runs_choice -= 1
 
         if group:
