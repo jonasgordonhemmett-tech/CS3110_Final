@@ -98,9 +98,9 @@ def confirm_merchant(df, merchant, public_merchants=True):
 # positive makes sure values like amt are at least 0, this will create bias in some cases, but stops impossible values from being shown
 
 # runQueries memoizes queries, saves budget and stops averaging attacks
-def run_noisy_query(df, epsilon, col, fun, tDate={"fst":None, "snd":None}, tMerchants=[], positive=True, runQueries={}):
+def run_noisy_query(df, epsilon, col, fun, tDate={"fst":None, "snd":None}, tMerchants=[], positive=True, runQueries={}, groupCol=None):
 
-    queryKey = col + fun + str(tDate)+ str(tMerchants)
+    queryKey = col + fun + str(tDate)+ str(tMerchants) + str(groupCol)
 
     if queryKey in runQueries:
         print("this query has already been ran!")
@@ -140,11 +140,39 @@ def run_noisy_query(df, epsilon, col, fun, tDate={"fst":None, "snd":None}, tMerc
 def do_queries(df, epsilon=1):
     # I used the walrus operator to check and assign budget at the same time
     while True:
-        num_runs = input("How many queries would you like to run? ")
-        num_runs.isdigit() and ((num_runs := int(num_runs)) > 0):
+        num_runs_choice = input("How many queries would you like to run: ")
+        if num_runs_choice.isdigit() and ((num_runs_choice := int(num_runs_choice)) > 0):
             break
     
-    epsilon_i = epsilon / 1
+    epsilon_i = epsilon / num_runs_choice
+
+    while num_runs_choice > 0:
+        ops = ["amt", "is_fraud"]
+        while True:
+            col_choice = input(f"What column would you like to look at ({', '.join(ops)}): ")
+            if col_choice in ops:
+                break
+
+        if col_choice == "amt":
+            ops = ["avg", "max", "count"]
+        elif col_choice == "is_fraud":
+            ops = ["max", "count"]
+
+        while True:
+            fun_choice = input(f"What function would you like to use ({', '.join(ops)}): ")
+            if fun_choice in ops:
+                break
+
+        
+        query = run_noisy_query(df, epsilon_i, col_choice, fun_choice)
+
+        print(query)
+
+        hist = df["merchant"].groupby()
+        hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, groupCol=x.name))
+        print(hist_query)
+        num_runs_choice -= 1
+        
 
 
 # print(f"True avg amt: {fraudTest['amt'].mean()}")
@@ -165,6 +193,6 @@ def do_queries(df, epsilon=1):
 # print(df)
 # df = df[df["trans_date_trans_time"].dt.date > tDate["fst"]]
 # print(df)
-
+do_queries(fraudTest)
 print(run_noisy_query(fraudTest, 1, "amt", "avg"))
 print(run_noisy_query(fraudTest, 1, "amt", "avg"))
