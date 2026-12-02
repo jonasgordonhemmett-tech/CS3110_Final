@@ -79,7 +79,7 @@ def confirm_date(df, date, public_dates=True):
     if not public_dates: return date
         
     start = df["trans_date_trans_time"].min().date()
-    end = pd.Timestamp.now().date()
+    end  = df["trans_date_trans_time"].max().date()
 
     if date >= start and date <= end:
         return date
@@ -94,13 +94,31 @@ def confirm_merchant(df, merchant, public_merchants=True):
         return merchant
     else:
         return None
-    
-def do_noisy_tar_fun(df, epsilon, fun, tDate={"fst":None, "snd":None}, tMerchants=[], positive=True):
-    df = df[df["trans_date_trans_time"] > tDate["fst"]]
-    
+
+# positive makes sure values like amt are at least 0, this will create bias in some cases, but stops impossible values from being shown
+
+# runQueries stores queries that have already been run, saves budget and stops averaging attacks
+def run_noisy_query(df, epsilon, col, fun, tDate={"fst":None, "snd":None}, tMerchants=[], positive=True, runQueries={}):
+    queryKey = col + fun + str(tDate)+ str(tMerchants)
+
+    if queryKey in runQueries:
+        print("this query has already been ran!")
+        return runQueries[queryKey]
+
+    print(runQueries)
+    if tDate["fst"]:
+        df = df[df["trans_date_trans_time"].dt.date >= tDate["fst"]]
+
+        if tDate["snd"]:
+            df = df[df["trans_date_trans_time"].dt.date <= tDate["snd"]]
+
+    if tMerchants:
+        df = df[df["merchant"].isin(tMerchants)]
+
+
     match fun:
         case "avg":
-            noisy_col_val = do_noisy_col_avg(df, "amt", epsilon, rg=range(1, 25000, 10))
+            noisy_col_val = do_noisy_col_avg(df, col, epsilon, rg=range(1, 25000, 10))
         case "count":
             noisy_col_val = do_noisy_count(df, epsilon)
         case "max":
@@ -119,24 +137,8 @@ def do_queries(df, epsilon=1):
     # n.isdigit() and (n := int(n)) > 0:
     #     pass
     
-    epsilon_i = epsilon / num_queries
+    epsilon_i = epsilon / 1
 
-    # merchant and date depend on data
-    while num_queries > 0:
-        date_choice = input("What date would you like to use (yyyy, mm/yyyy, mm/dd/yyyy, blank for all): ")
-        merchant_choice = input("What merchant would you like to use (merchant name, blank for all merchants): ")
-
-        ops = ("avg", "count", "max")
-        fun_choice = ""
-        while fun_choice not in ops:
-            fun_choice = input(f"What function would you like to use? {ops}: ")
-
-        val = do_noisy_tar_fun(df, epsilon_i, fun_choice, tDate=date_choice, tMerchant=merchant_choice)
-
-
-        if val is not None:
-            print(val)
-            num_queries -= 1
 
 # print(f"True avg amt: {fraudTest['amt'].mean()}")
 # print(f"Noisy avg amt: {noisy_col_avg(fraudTest, 'amt', 1, rg=range(1, 25000, 10))}")
@@ -148,10 +150,14 @@ def do_queries(df, epsilon=1):
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
 # do_queries(fraudTest)
-df = fraudTest
-fst = confirm_date(fraudTest, "11/02/2022")
-print(fst)
-tDate = {"fst": fst}
-print(df["trans_date_trans_time"].dt.date())
-df = df[df["trans_date_trans_time"]> tDate["fst"]]
-print(df)
+# df = fraudTest
+# fst = confirm_date(fraudTest, "11/02/2022")
+# print(fst)
+# tDate = {"fst": fst}
+# print(df["trans_date_trans_time"].dt.date)
+# print(df)
+# df = df[df["trans_date_trans_time"].dt.date > tDate["fst"]]
+# print(df)
+
+run_noisy_query(fraudTest, 1, "amt", "avg")
+run_noisy_query(fraudTest, 1, "amt", "avg")
