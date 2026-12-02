@@ -69,50 +69,34 @@ def do_noisy_col_max(df, cols, epsilon):
     noisy_max = max_of_col(df, cols, epsilon)
     return noisy_max
 
-def confirm_date(date):
+# public_dates lets you control whether or not the dates in the data are public info 
+def confirm_date(df, date, public_dates=True):
     try:
         date = pd.to_datetime(date).date()
     except:
         return None
+    
+    if not public_dates: return date
+        
+    start = df["trans_date_trans_time"].min().date()
+    end = pd.Timestamp.now().date()
+
+    if date >= start and date <= end:
+        return date
     else:
-        return date < pd.Timestamp.now()
+        return None
+
+def confirm_merchant(df, merchant, public_merchants=True):
+    if not public_merchants:
+        return merchant
+
+    if (df["merchant"] == merchant).any():
+        return merchant
+    else:
+        return None
+    
 def do_noisy_tar_fun(df, epsilon, fun, tDate={"fst":None, "snd":None}, tMerchants=[], positive=True):
-    if tMerchants:
-        df = df[df["merchant"].isin(tMerchants)]
-
-
-    now = pd.Timestamp.now()
-    now_day = now.date()
-    now_month = now.to_period("M")
-    now_year = now.year
-    if not tDate == "":
-        try:
-            if tDate.count("/") == 2:
-                # target_day= 
-                if target_day > now_day:
-                    print("Invalid Date!")
-                    return None
-                else:
-                    df = df[df['trans_date_trans_time'].dt.date == target_day]
-            elif tDate.count("/") == 1:
-                target_month= pd.to_datetime(tDate,  format="%m/%Y").to_period("M")
-                if target_month > now_month:
-                    print("Invalid Date!")
-                    return None
-                else:
-                    df = df[df['trans_date_trans_time'].dt.to_period("M") == target_month]
-            elif len(tDate) == 4:
-                target_year = int(tDate)
-                if target_year > now_year:
-                    print("Invalid Date!")
-                    return None
-                else:
-                    df = df[df['trans_date_trans_time'].dt.year == target_year]
-            else:
-                raise Exception
-        except:
-            print("Invalid Date!")
-            return None
+    df = df[df["trans_date_trans_time"] > tDate["fst"]]
     
     match fun:
         case "avg":
@@ -164,6 +148,10 @@ def do_queries(df, epsilon=1):
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
 # do_queries(fraudTest)
-print(confirm_date("11/02/2003"))
-print(confirm_date("11/02/2030"))
-
+df = fraudTest
+fst = confirm_date(fraudTest, "11/02/2022")
+print(fst)
+tDate = {"fst": fst}
+print(df["trans_date_trans_time"].dt.date())
+df = df[df["trans_date_trans_time"]> tDate["fst"]]
+print(df)
