@@ -69,13 +69,17 @@ def do_noisy_col_max(df, cols, epsilon):
     noisy_max = max_of_col(df, cols, epsilon)
     return noisy_max
 
-def do_noisy_tar_fun(df, epsilon, fun, tDate="", tMerchant="", positive=True):
-    if tMerchant != "":
-        if tMerchant in df["merchant"].values:
-            df = df[df["merchant"] == tMerchant]
-        else:
-            print("Merchant not found!")
-            return None
+def confirm_date(date):
+    try:
+        date = pd.to_datetime(date).date()
+    except:
+        return None
+    else:
+        return date < pd.Timestamp.now()
+def do_noisy_tar_fun(df, epsilon, fun, tDate={"fst":None, "snd":None}, tMerchants=[], positive=True):
+    if tMerchants:
+        df = df[df["merchant"].isin(tMerchants)]
+
 
     now = pd.Timestamp.now()
     now_day = now.date()
@@ -84,7 +88,7 @@ def do_noisy_tar_fun(df, epsilon, fun, tDate="", tMerchant="", positive=True):
     if not tDate == "":
         try:
             if tDate.count("/") == 2:
-                target_day= pd.to_datetime(tDate).date()
+                # target_day= 
                 if target_day > now_day:
                     print("Invalid Date!")
                     return None
@@ -128,10 +132,12 @@ def do_noisy_tar_fun(df, epsilon, fun, tDate="", tMerchant="", positive=True):
     # print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
 def do_queries(df, epsilon=1):
-    isinstance(1, int) and 1 > 0:
+    # n.isdigit() and (n := int(n)) > 0:
+    #     pass
     
     epsilon_i = epsilon / num_queries
 
+    # merchant and date depend on data
     while num_queries > 0:
         date_choice = input("What date would you like to use (yyyy, mm/yyyy, mm/dd/yyyy, blank for all): ")
         merchant_choice = input("What merchant would you like to use (merchant name, blank for all merchants): ")
@@ -157,5 +163,7 @@ def do_queries(df, epsilon=1):
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="11/2020"))
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
-do_queries(fraudTest)
+# do_queries(fraudTest)
+print(confirm_date("11/02/2003"))
+print(confirm_date("11/02/2030"))
 
