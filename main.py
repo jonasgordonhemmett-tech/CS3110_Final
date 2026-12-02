@@ -97,15 +97,17 @@ def confirm_merchant(df, merchant, public_merchants=True):
 
 # positive makes sure values like amt are at least 0, this will create bias in some cases, but stops impossible values from being shown
 
-# runQueries stores queries that have already been run, saves budget and stops averaging attacks
+# runQueries memoizes queries, saves budget and stops averaging attacks
 def run_noisy_query(df, epsilon, col, fun, tDate={"fst":None, "snd":None}, tMerchants=[], positive=True, runQueries={}):
+
     queryKey = col + fun + str(tDate)+ str(tMerchants)
 
     if queryKey in runQueries:
         print("this query has already been ran!")
         return runQueries[queryKey]
+    else:
+        runQueries[queryKey] = None
 
-    print(runQueries)
     if tDate["fst"]:
         df = df[df["trans_date_trans_time"].dt.date >= tDate["fst"]]
 
@@ -126,6 +128,8 @@ def run_noisy_query(df, epsilon, col, fun, tDate={"fst":None, "snd":None}, tMerc
 
     if positive and noisy_col_val < 0:
         noisy_col_val = 0
+
+    runQueries[queryKey] = noisy_col_val
 
     return noisy_col_val
     # day = pd.to_datetime(target).to_period(p)
@@ -159,5 +163,5 @@ def do_queries(df, epsilon=1):
 # df = df[df["trans_date_trans_time"].dt.date > tDate["fst"]]
 # print(df)
 
-run_noisy_query(fraudTest, 1, "amt", "avg")
-run_noisy_query(fraudTest, 1, "amt", "avg")
+print(run_noisy_query(fraudTest, 1, "amt", "avg"))
+print(run_noisy_query(fraudTest, 1, "amt", "avg"))
