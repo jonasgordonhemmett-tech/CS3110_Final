@@ -90,7 +90,6 @@ def confirm_merchant(df, merchant, public_merchants=True):
     if not public_merchants:
         return merchant
 
-    print(df["merchant"])
     if (df["merchant"] == merchant).any():
         return merchant
     else:
@@ -149,14 +148,14 @@ def do_queries(df, epsilon=1):
 
     while num_runs_choice > 0:
         ops = ["merchant", "date", ""]
-        group = False
+        histified  = False
         while True:
             group_choice = input(f"What would you like to groupby ({', '.join(ops) }blank for no groupby): ")
             if group_choice in ops:
                 break
 
         if group_choice == "date":
-            group = True
+            histified  = True
             ops = ["day", "week", "month", "year"]
             while True:
                 group_choice = input(f"What would you like to groupby ({', '.join(ops) }): ")
@@ -167,7 +166,7 @@ def do_queries(df, epsilon=1):
             hist = df.groupby(df["trans_date_trans_time"].dt.to_period(group_choice[0].upper()))   
             
         elif group_choice:
-            group = True
+            histified  = True
             hist = df.groupby(group_choice)
 
 
@@ -216,12 +215,25 @@ def do_queries(df, epsilon=1):
 
         num_runs_choice -= 1
 
-        if group:
-            hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
-            print(hist_query)
+        if histified:
+            query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
         else:
-            run_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate)
+            query = run_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate)
+
+        print("")
+        print(query)
+        print("")
         
+        print(f"You have {num_runs_choice} remaining")
+
+        ops = ["exit", ""]
+        while True:
+            exit_choice = input(f"What would you like to exit early({', '.join(ops) }blank to continue): ")
+            if col_choice in ops:
+                break
+
+        if exit_choice == ops[0]:
+            break
 
 
 # print(f"True avg amt: {fraudTest['amt'].mean()}")
@@ -243,5 +255,3 @@ def do_queries(df, epsilon=1):
 # df = df[df["trans_date_trans_time"].dt.date > tDate["first"]]
 # print(df)
 do_queries(fraudTest)
-print(run_noisy_query(fraudTest, 1, "amt", "avg"))
-print(run_noisy_query(fraudTest, 1, "amt", "avg"))
