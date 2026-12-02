@@ -98,7 +98,7 @@ def confirm_merchant(df, merchant, public_merchants=True):
 # positive makes sure values like amt are at least 0, this will create bias in some cases, but stops impossible values from being shown
 
 # runQueries memoizes queries, saves budget and stops averaging attacks
-def run_noisy_query(df, epsilon, col, fun, tDate={"fst":None, "snd":None}, tMerchants=[], positive=True, runQueries={}, groupCol=None):
+def run_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, tMerchants=[], positive=True, runQueries={}, groupCol=None):
 
     queryKey = col + fun + str(tDate)+ str(tMerchants) + str(groupCol)
 
@@ -108,11 +108,11 @@ def run_noisy_query(df, epsilon, col, fun, tDate={"fst":None, "snd":None}, tMerc
     else:
         runQueries[queryKey] = None
 
-    if tDate["fst"]:
-        df = df[df["trans_date_trans_time"].dt.date >= tDate["fst"]]
+    if tDate["first"]:
+        df = df[df["trans_date_trans_time"].dt.date >= tDate["first"]]
 
-        if tDate["snd"]:
-            df = df[df["trans_date_trans_time"].dt.date <= tDate["snd"]]
+    if tDate["second"]:
+        df = df[df["trans_date_trans_time"].dt.date <= tDate["second"]]
 
     if tMerchants:
         df = df[df["merchant"].isin(tMerchants)]
@@ -147,7 +147,21 @@ def do_queries(df, epsilon=1):
     epsilon_i = epsilon / num_runs_choice
 
     while num_runs_choice > 0:
-        ops = []"merchant", "date", ""]
+        ops = ["merchant", "date", ""]
+        while True:
+            group_choice = input(f"What would you like to groupby ({', '.join(ops) } blank for no groupby): ")
+            if group_choice in ops:
+                break
+
+        tDate = {"first": None, "second": None}
+        for d in tDate:
+            while True:
+                date_choice = input(f"Filter by {d} date (mm/dd/yy, blank for no start date: ")
+                if date_choice == "":
+                    break
+                date_choice = confirm_date(date_choice)
+                tDate[d] = date_choice
+
         ops = ["amt", "is_fraud"]
         while True:
             col_choice = input(f"What column would you like to look at ({', '.join(ops)}): ")
@@ -165,13 +179,16 @@ def do_queries(df, epsilon=1):
                 break
 
         
-        query = run_noisy_query(df, epsilon_i, col_choice, fun_choice)
 
-        print(query)
 
-        hist = df.groupby(["merchant"])
-        hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, groupCol=x.name))
-        print(hist_query)
+        if not col_choice:
+            query = run_noisy_query(df, epsilon_i, col_choice, fun_choice)
+            print(query)
+        else:
+            hist = df.groupby([group_choice])
+            hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, groupCol=x.name))
+            print(hist_query)
+        
         num_runs_choice -= 1
         
 
@@ -187,12 +204,12 @@ def do_queries(df, epsilon=1):
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
 # do_queries(fraudTest)
 # df = fraudTest
-# fst = confirm_date(fraudTest, "11/02/2022")
-# print(fst)
-# tDate = {"fst": fst}
+# first = confirm_date(fraudTest, "11/02/2022")
+# print(first)
+# tDate = {"first": first}
 # print(df["trans_date_trans_time"].dt.date)
 # print(df)
-# df = df[df["trans_date_trans_time"].dt.date > tDate["fst"]]
+# df = df[df["trans_date_trans_time"].dt.date > tDate["first"]]
 # print(df)
 do_queries(fraudTest)
 print(run_noisy_query(fraudTest, 1, "amt", "avg"))
