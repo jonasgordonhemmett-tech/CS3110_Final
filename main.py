@@ -167,8 +167,8 @@ def do_queries(df, epsilon=1):
         query = run_noisy_query(df, epsilon_i, col_choice, fun_choice)
 
         print(query)
-
-        hist = df["merchant"].groupby()
+    
+        hist = df.groupby([col_choice])
         hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, groupCol=x.name))
         print(hist_query)
         num_runs_choice -= 1
