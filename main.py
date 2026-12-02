@@ -147,6 +147,7 @@ def do_queries(df, epsilon=1):
     epsilon_i = epsilon / num_runs_choice
 
     while num_runs_choice > 0:
+        ops = []"merchant", "date", ""]
         ops = ["amt", "is_fraud"]
         while True:
             col_choice = input(f"What column would you like to look at ({', '.join(ops)}): ")
@@ -167,8 +168,8 @@ def do_queries(df, epsilon=1):
         query = run_noisy_query(df, epsilon_i, col_choice, fun_choice)
 
         print(query)
-    
-        hist = df.groupby([col_choice])
+
+        hist = df.groupby(["merchant"])
         hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, groupCol=x.name))
         print(hist_query)
         num_runs_choice -= 1
