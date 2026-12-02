@@ -90,6 +90,7 @@ def confirm_merchant(df, merchant, public_merchants=True):
     if not public_merchants:
         return merchant
 
+    print(df["merchant"])
     if (df["merchant"] == merchant).any():
         return merchant
     else:
@@ -192,7 +193,7 @@ def do_queries(df, epsilon=1):
                 break
             merchant_choice = confirm_merchant(df, merchant_choice)
 
-            if date_choice:
+            if merchant_choice:
                 tMerchants.append(merchant_choice)
             else:
                 print("Invalid merchant!")
