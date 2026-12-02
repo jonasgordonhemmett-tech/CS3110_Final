@@ -170,11 +170,10 @@ def do_queries(df, epsilon=1):
             hist = df.groupby(group_choice)
 
 
-
         tDate = {"first": None, "second": None}
         for d in tDate:
             while True:
-                date_choice = input(f"Filter by {d} date (mm/dd/yy, blank for no start date): ")
+                date_choice = input(f"Filter by {d} date (mm/dd/yy, blank to skip): ")
                 if date_choice == "":
                     break
                 date_choice = confirm_date(df, date_choice)
@@ -234,6 +233,8 @@ def do_queries(df, epsilon=1):
 
         if exit_choice == ops[0]:
             break
+
+    print("You are out of queries")
 
 
 # print(f"True avg amt: {fraudTest['amt'].mean()}")
