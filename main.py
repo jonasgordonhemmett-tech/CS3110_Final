@@ -149,7 +149,7 @@ def do_queries(df, epsilon=1):
     while num_runs_choice > 0:
         ops = ["merchant", "date", ""]
         while True:
-            group_choice = input(f"What would you like to groupby ({', '.join(ops) } blank for no groupby): ")
+            group_choice = input(f"What would you like to groupby ({', '.join(ops) }blank for no groupby): ")
             if group_choice in ops:
                 break
 
@@ -159,8 +159,13 @@ def do_queries(df, epsilon=1):
                 date_choice = input(f"Filter by {d} date (mm/dd/yy, blank for no start date: ")
                 if date_choice == "":
                     break
-                date_choice = confirm_date(date_choice)
-                tDate[d] = date_choice
+                date_choice = confirm_date(df, date_choice)
+
+                if date_choice:
+                    tDate[d] = date_choice
+                    break
+                else:
+                    print("Invalid Date!")
 
         ops = ["amt", "is_fraud"]
         while True:
@@ -186,7 +191,7 @@ def do_queries(df, epsilon=1):
             print(query)
         else:
             hist = df.groupby([group_choice])
-            hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, groupCol=x.name))
+            hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
             print(hist_query)
         
         num_runs_choice -= 1
