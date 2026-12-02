@@ -147,16 +147,16 @@ def do_queries(df, epsilon=1):
     epsilon_i = epsilon / num_runs_choice
 
     while num_runs_choice > 0:
-        ops = ["merchant", "date", ""]
+        ops = ["merchant", "month", ""]
         while True:
             group_choice = input(f"What would you like to groupby ({', '.join(ops) }blank for no groupby): ")
             if group_choice in ops:
                 break
-
+        
         tDate = {"first": None, "second": None}
         for d in tDate:
             while True:
-                date_choice = input(f"Filter by {d} date (mm/dd/yy, blank for no start date: ")
+                date_choice = input(f"Filter by {d} date (mm/dd/yy, blank for no start date): ")
                 if date_choice == "":
                     break
                 date_choice = confirm_date(df, date_choice)
@@ -183,14 +183,14 @@ def do_queries(df, epsilon=1):
             if fun_choice in ops:
                 break
 
-        
-
-
         if not col_choice:
             query = run_noisy_query(df, epsilon_i, col_choice, fun_choice)
             print(query)
         else:
-            hist = df.groupby([group_choice])
+            if group_choice == "month":
+                hist = df.groupby(df["trans_date_trans_time"].dt.to_period("M"))
+            else:
+                hist = df.groupby([group_choice])
             hist_query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
             print(hist_query)
         
