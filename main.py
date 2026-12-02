@@ -138,8 +138,11 @@ def run_noisy_query(df, epsilon, col, fun, tDate={"fst":None, "snd":None}, tMerc
     # print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
 def do_queries(df, epsilon=1):
-    # n.isdigit() and (n := int(n)) > 0:
-    #     pass
+    # I used the walrus operator to check and assign budget at the same time
+    while True:
+        num_runs = input("How many queries would you like to run? ")
+        num_runs.isdigit() and ((num_runs := int(num_runs)) > 0):
+            break
     
     epsilon_i = epsilon / 1
 
