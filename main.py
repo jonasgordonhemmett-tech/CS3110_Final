@@ -112,14 +112,14 @@ def confirm_merchant(df, merchant, public_merchants=True):
 
 # positive makes sure values like amt are at least 0, this will create bias in some cases, but stops impossible values from being shown
 
-# runQueries memoizes queries, saves budget and stops averaging attacks
+# runQueries memoizes queries, saves compute power and stops averaging attacks
 def run_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, tMerchants=[], positive=True, runQueries={}, groupCol=None):
 
     queryKey = col + fun + str(tDate)+ str(tMerchants) + str(groupCol)
 
     if queryKey in runQueries:
         print("this query has already been ran!")
-        return runQueries[queryKey]
+        return runQueries[queryKey], False
     else:
         runQueries[queryKey] = None
 
@@ -148,7 +148,7 @@ def run_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, 
 
     runQueries[queryKey] = noisy_col_val
 
-    return noisy_col_val
+    return noisy_col_val, True
     # day = pd.to_datetime(target).to_period(p)
     # day_df = df[fraudTest['trans_date_trans_time'].dt.to_period(p)== day]
 
@@ -241,7 +241,7 @@ def do_queries(df, epsilon=1):
         # Converts back to calling it len
         if fun_choice == "numTransactions":
             fun_choice = "len"
-
+        
         num_runs_choice -= 1
         print("")
         time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
