@@ -252,7 +252,8 @@ def do_queries(df, epsilon=1):
         else:
             query = run_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate)
             print("Query result: ", end="")
-
+            
+        time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
         print(query)
         print("")
 
