@@ -115,11 +115,12 @@ def confirm_merchant(df, merchant, public_merchants=True):
 # runQueries memoizes queries, saves compute power and stops averaging attacks
 def run_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, tMerchants=[], positive=True, runQueries={}, groupCol=None):
 
+    # Memoization key
     queryKey = col + fun + str(tDate)+ str(tMerchants) + str(groupCol)
 
     if queryKey in runQueries:
         print("this query has already been ran!")
-        return runQueries[queryKey], False
+        return runQueries[queryKey]
     else:
         runQueries[queryKey] = None
 
@@ -142,9 +143,6 @@ def run_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, 
             noisy_col_val = do_noisy_col_max(df, col, epsilon)
         case "len":
             noisy_col_val = do_noisy_len(df, epsilon)
-
-    if positive and noisy_col_val < 0:
-        noisy_col_val = 0
 
     runQueries[queryKey] = noisy_col_val
 
@@ -248,12 +246,17 @@ def do_queries(df, epsilon=1):
         if histified:
             query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
             print("Query result:")
-            print(query)
         else:
             query = run_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate)
-            print(f"Query result: {query}")
+            print(f"Query result: ", end="")
         print("")
 
+        if query < 0:
+            query = 0
+        else:
+            query = round(query, 4) #TODO: Make this is works on hist
+
+        print(query)
         if num_runs_choice > 0:
             time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
 
