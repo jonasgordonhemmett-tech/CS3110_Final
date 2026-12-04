@@ -101,12 +101,17 @@ def confirm_merchant(df, merchant, public_merchants=True):
         return None
 
 # positive makes sure values like amt are at least 0, this will create bias in some cases, but stops impossible values from being shown
-
+def post_process(val, positive, round):
+    # Post processing steps
+    if positive and val < 0:
+        val = 0
+    elif round:
+        val = round(val)
 # runQueries memoizes queries, saves compute power and stops averaging attacks
 
 # tDate =  {"first":stardDate, "second":endDate}
 # tMerchants = [merchant1, ..., merchantn] 
-def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, positive=True, runQueries={}, groupCol=None):
+def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, positive=True, round=False, runQueries={}, groupCol=None):
 
     # Memoization key
     queryKey = col + fun + str(tDate)+ str(tMerchants) + str(groupCol)
@@ -136,9 +141,9 @@ def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, positive=
         case "len":
             noisy_col_val = do_noisy_len(df, epsilon)
 
-    if positive and noisy_col_val < 0:
-        noisy_col_val = 0
 
+    noisy_col_val = post_process(noisy_col_val, positive=positive, round=round)
+    
     runQueries[queryKey] = noisy_col_val
 
     return noisy_col_val
@@ -147,10 +152,12 @@ def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, positive=
 
     # print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
-
 def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
     done_queries = {}
     # I used the walrus operator to check and assign budget at the same time
+
+    round = False
+    positive = True
     while True:
         num_runs_choice = input("How many queries would you like to run: ")
         if num_runs_choice.isdigit() and ((num_runs_choice := int(num_runs_choice)) > 0):
@@ -236,15 +243,18 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
         # Converts back to calling it len
         if fun_choice == "numTransactions":
             fun_choice = "len"
-        
+
+        # 
+        if (col_choice == "amt" and fun_choice == "len") or (col_choice == "is_fraud" and fun_choice == "count"):
+            round = True
         num_runs_choice -= 1
         print("")
         time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
         if histified:
-            query = hist.apply(lambda x: do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name, tMerchants=tMerchants))
+            query = hist.apply(lambda x: do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name, tMerchants=tMerchants, positive = positive, round=round))
             print("Query result:")
         else:
-            query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate, tMerchants=tMerchants)
+            query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate, tMerchants=tMerchants, positive=positive, round=round)
             print("Query result: ", end="")
             
         time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
@@ -275,7 +285,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
 
 if __name__ == "__main__":
     # Database used
-    data_set = fraudTest
+    data_set = fraudAll
 
     # epsilon budget
     epsilon = 5

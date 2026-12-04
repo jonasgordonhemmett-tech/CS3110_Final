@@ -43,15 +43,6 @@ def above_threshold(queries, df, T, epsilon):
             return idx
     return -1 # the index of the last element
 
-
-# def report_noisy_max(R, score, sensitivity, epsilon):
-#     scores = [score(r) for r in R]
-#     noisy_scores = [laplace_mech(s, sensitivity=sensitivity, epsilon=epsilon) for s in scores]
-
-#     max_idx = np.argmax(noisy_scores)
-#     return R[max_idx]
-
-
 fraudTest = pd.read_csv("data/large/fraudTest.csv")
 fraudTest['trans_date_trans_time'] = pd.to_datetime(fraudTest['trans_date_trans_time'])
 
