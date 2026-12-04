@@ -77,19 +77,20 @@ def confirm_date(df, date, public_dates=True, min_date=None):
         date = pd.to_datetime(date).date()
     except:
         return None
+
+    if min_date and date < min_date:
+        return None
     
-    if not public_dates: return date
+    if not public_dates: 
+        return date
         
     start = df["trans_date_trans_time"].min().date()
     end  = df["trans_date_trans_time"].max().date()
 
     if date >= start and date <= end:
-        if min_date and date < min_date:
-            return None
-        else:
-            return date
-    else:
-        return None
+        return date
+    
+    return None
 
 def confirm_merchant(df, merchant, public_merchants=True):
     if not public_merchants:
@@ -108,8 +109,8 @@ def post_process(val, positive, doRound):
     elif doRound:
         val = round(val)
     return val
-# runQueries memoizes queries, saves compute power and stops averaging attacks
 
+# runQueries memoizes queries, saves compute power and stops averaging attacks
 # tDate =  {"first":stardDate, "second":endDate}
 # tMerchants = [merchant1, ..., merchantn] 
 def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, runQueries={}, groupCol=None):
