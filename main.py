@@ -112,7 +112,7 @@ def post_process(val, positive, doRound):
 
 # tDate =  {"first":stardDate, "second":endDate}
 # tMerchants = [merchant1, ..., merchantn] 
-def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, positive=True, doRound=False, runQueries={}, groupCol=None):
+def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, runQueries={}, groupCol=None):
 
     # Memoization key
     queryKey = col + fun + str(tDate)+ str(tMerchants) + str(groupCol)
@@ -143,7 +143,7 @@ def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, positive=
             noisy_col_val = do_noisy_len(df, epsilon)
 
 
-    noisy_col_val = post_process(noisy_col_val, positive=positive, doRound=doRound)
+    # noisy_col_val = post_process(noisy_col_val, positive=positive, doRound=doRound)
     
     runQueries[queryKey] = noisy_col_val
 
@@ -154,11 +154,9 @@ def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, positive=
     # print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
 def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
-    done_queries = {}
-    # I used the walrus operator to check and assign budget at the same time
-
     doRound = False
     positive = True
+
     while True:
         num_runs_choice = input("How many queries would you like to run: ")
         if num_runs_choice.isdigit() and ((num_runs_choice := int(num_runs_choice)) > 0):
@@ -252,10 +250,11 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
         print("")
         time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
         if histified:
-            query = hist.apply(lambda x: do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name, tMerchants=tMerchants, positive = positive, doRound=doRound))
+            query = hist.apply(lambda x: post_process(do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name, tMerchants=tMerchants), positive = positive, doRound=doRound))
             print("Query result:")
         else:
-            query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate, tMerchants=tMerchants, positive=positive, doRound=doRound)
+            query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate, tMerchants=tMerchants)
+            query = post_process(query, positive=positive, doRound=doRound)
             print("Query result: ", end="")
             
         time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
@@ -265,9 +264,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
         if num_runs_choice > 0:
             time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
 
-
-        
-            print(f"You have {num_runs_choice} querie{"" if num_runs_choice == 1 else "s"} remaining")
+            print(f"You have {num_runs_choice} quer{"y" if num_runs_choice == 1 else "ies"} remaining")
 
             ops = ["exit", ""]
             time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
@@ -281,6 +278,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
 
     if num_runs_choice <= 0:
         print("You are out of queries")
+
     time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
     print("Goodbye!")
 
