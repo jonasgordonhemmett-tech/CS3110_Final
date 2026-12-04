@@ -40,16 +40,6 @@ def max_of_col(df, column, epsilon, T=0):
     return r[idx]   
 
 
-# def do_noisy_col_max(df, cols, epsilon):
-#     def score(option):
-#         return len(df[df[cols] == option])
-#     def report_noisy_max(R, score, sensitivity, epsilon):
-#     scores = [score(r) for r in R]
-#     noisy_scores = [laplace_mech(s, sensitivity=sensitivity, epsilon=epsilon) for s in scores]
-
-#     max_idx = np.argmax(noisy_scores)
-#     return R[max_idx]
-
 # New functions
 def do_noisy_col_sum(df, col, epsilon, rg=range(1, 1000)):
     epsilon_i = epsilon/2
@@ -72,7 +62,7 @@ def do_noisy_col_avg(df, col, epsilon, rg=range(1, 1000)):
     epsilon_i = epsilon/2
 
     noisy_sum = do_noisy_col_sum(df, col, epsilon_i, rg)
-    noisy_count = do_noisy_col_sum(df, col, epsilon_i)
+    noisy_count = do_noisy_col_count(df, col, epsilon_i)
     noisy_avg = noisy_sum / noisy_count
     
     return noisy_avg
@@ -113,7 +103,10 @@ def confirm_merchant(df, merchant, public_merchants=True):
 # positive makes sure values like amt are at least 0, this will create bias in some cases, but stops impossible values from being shown
 
 # runQueries memoizes queries, saves compute power and stops averaging attacks
-def do_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, tMerchants=[], positive=True, runQueries={}, groupCol=None):
+
+# tDate =  {"first":stardDate, "second":endDate}
+# tMerchants = [merchant1, ..., merchantn] 
+def do_noisy_query(df, epsilon, col, fun, tDate=None, tMerchants=None, positive=True, runQueries={}, groupCol=None):
 
     # Memoization key
     queryKey = col + fun + str(tDate)+ str(tMerchants) + str(groupCol)
@@ -122,11 +115,12 @@ def do_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, t
         return runQueries[queryKey]
 
 
-    if tDate["first"]:
-        df = df[df["trans_date_trans_time"].dt.date >= tDate["first"]]
+    if tDate:
+        if tDate["first"]:
+            df = df[df["trans_date_trans_time"].dt.date >= tDate["first"]]
 
-    if tDate["second"]:
-        df = df[df["trans_date_trans_time"].dt.date <= tDate["second"]]
+        if tDate["second"]:
+            df = df[df["trans_date_trans_time"].dt.date <= tDate["second"]]
 
     if tMerchants:
         df = df[df["merchant"].isin(tMerchants)]
@@ -154,7 +148,7 @@ def do_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, t
     # print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
 
-def query_menu(df, epsilon=1):
+def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
     done_queries = {}
     # I used the walrus operator to check and assign budget at the same time
     while True:
@@ -199,7 +193,7 @@ def query_menu(df, epsilon=1):
                 if date_choice == "":
                     break
                 # Passes in 1st date to make sure 1st <= 2nd date
-                date_choice = confirm_date(df, date_choice, min_date=tDate["first"])
+                date_choice = confirm_date(df, date_choice, min_date=tDate["first"], public_dates=public_dates)
 
                 if date_choice:
                     tDate[d] = date_choice
@@ -213,7 +207,7 @@ def query_menu(df, epsilon=1):
             merchant_choice = input(f"Filter by merchant (add merchant name, blank to skip): ")
             if merchant_choice == "":
                 break
-            merchant_choice = confirm_merchant(df, merchant_choice)
+            merchant_choice = confirm_merchant(df, merchant_choice, public_merchants=public_merchants)
 
             if merchant_choice:
                 tMerchants.append(merchant_choice)
@@ -247,10 +241,10 @@ def query_menu(df, epsilon=1):
         print("")
         time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
         if histified:
-            query = hist.apply(lambda x: do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
+            query = hist.apply(lambda x: do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name, tMerchants=tMerchants))
             print("Query result:")
         else:
-            query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate)
+            query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate, tMerchants=tMerchants)
             print("Query result: ", end="")
             
         time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
@@ -279,22 +273,18 @@ def query_menu(df, epsilon=1):
     time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
     print("Goodbye!")
 
-# print(f"True avg amt: {fraudTest['amt'].mean()}")
-# print(f"Noisy avg amt: {noisy_col_avg(fraudTest, 'amt', 1, rg=range(1, 25000, 10))}")
+if __name__ == "__main__":
+    # Database used
+    data_set = fraudTest
 
-# print(do_noisy_tar_fun(fraudTest,1, "avg", tDate="2020"))
-# print(do_noisy_tar_fun(fraudTest,1, "max", tDate="2020"))
-# print(fraudTest[fraudTest["trans_date_trans_time"].dt.year == 2020]["amt"].max())
-# print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="11/2020"))
-# print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
-# print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
-# query_menu(fraudTest)
-# df = fraudTest
-# first = confirm_date(fraudTest, "11/02/2022")
-# print(first)
-# tDate = {"first": first}
-# print(df["trans_date_trans_time"].dt.date)
-# print(df)
-# df = df[df["trans_date_trans_time"].dt.date > tDate["first"]]
-# print(df)
-query_menu(fraudTest, epsilon=5)
+    # epsilon budget
+    epsilon = 5
+
+    # Tells the user if their input dates exist in the data
+    public_dates = True
+
+    # Tells the user if their input merchants exist in the data
+    public_merchants = True
+
+    # Launches program
+    query_menu(data_set, epsilon=epsilon, public_dates=public_dates, public_merchants=public_merchants)
