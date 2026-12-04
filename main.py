@@ -113,16 +113,14 @@ def confirm_merchant(df, merchant, public_merchants=True):
 # positive makes sure values like amt are at least 0, this will create bias in some cases, but stops impossible values from being shown
 
 # runQueries memoizes queries, saves compute power and stops averaging attacks
-def run_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, tMerchants=[], positive=True, runQueries={}, groupCol=None):
+def do_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, tMerchants=[], positive=True, runQueries={}, groupCol=None):
 
     # Memoization key
     queryKey = col + fun + str(tDate)+ str(tMerchants) + str(groupCol)
 
     if queryKey in runQueries:
-        print("this query has already been ran!")
         return runQueries[queryKey]
-    else:
-        runQueries[queryKey] = None
+
 
     if tDate["first"]:
         df = df[df["trans_date_trans_time"].dt.date >= tDate["first"]]
@@ -149,13 +147,15 @@ def run_noisy_query(df, epsilon, col, fun, tDate={"first":None, "second":None}, 
 
     runQueries[queryKey] = noisy_col_val
 
-    return noisy_col_val, True
+    return noisy_col_val
     # day = pd.to_datetime(target).to_period(p)
     # day_df = df[fraudTest['trans_date_trans_time'].dt.to_period(p)== day]
 
     # print(noisy_col_avg(day_df, "amt", epsilon, rg=range(1, 25000, 10)))
 
-def do_queries(df, epsilon=1):
+
+def query_menu(df, epsilon=1):
+    done_queries = {}
     # I used the walrus operator to check and assign budget at the same time
     while True:
         num_runs_choice = input("How many queries would you like to run: ")
@@ -247,10 +247,10 @@ def do_queries(df, epsilon=1):
         print("")
         time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
         if histified:
-            query = hist.apply(lambda x: run_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
+            query = hist.apply(lambda x: do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name))
             print("Query result:")
         else:
-            query = run_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate)
+            query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate)
             print("Query result: ", end="")
             
         time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
@@ -288,7 +288,7 @@ def do_queries(df, epsilon=1):
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="11/2020"))
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020"))
 # print(do_noisy_tar_avg(fraudTest,1, "avg", tDate="2/11/2020", tMerchant="fraud_Feil-Morar"))
-# do_queries(fraudTest)
+# query_menu(fraudTest)
 # df = fraudTest
 # first = confirm_date(fraudTest, "11/02/2022")
 # print(first)
@@ -297,4 +297,4 @@ def do_queries(df, epsilon=1):
 # print(df)
 # df = df[df["trans_date_trans_time"].dt.date > tDate["first"]]
 # print(df)
-do_queries(fraudTest, epsilon=5)
+query_menu(fraudTest, epsilon=5)
