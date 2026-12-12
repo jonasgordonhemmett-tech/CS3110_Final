@@ -4,7 +4,7 @@ from time import sleep
 import json
 
 # Uses the sleep function for dramatic
-DRAMTIC_EFFECT_PAUSE_SHORT = 0.125
+DRAMTIC_EFFECT_PAUSE_SHORT = 0.1
 DRAMTIC_EFFECT_PAUSE_LONG = DRAMTIC_EFFECT_PAUSE_SHORT * 2.5
 
 
@@ -13,7 +13,7 @@ def text_load(text, dots=3):
     print(text, end="")
 
     while dots > 0:
-        sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+        sleep(DRAMTIC_EFFECT_PAUSE_LONG)
         # Walrus operator ':=' assigns and checks in the same line, pretty neat
         # if (dots := dots - 1) Decrements the dots counter by 1 then  checks if it is greater than 0
         print(".", end=("" if (dots := dots - 1) else "\n"), flush=True)
@@ -277,4 +277,5 @@ if __name__ == "__main__":
     params = loadParams()
     df = load_csv(params["data_set"])
     print()
+    sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
     query_menu(df, epsilon=params["epsilon"], public_dates=params["public_dates"], public_merchants=params["public_merchants"])
