@@ -1,6 +1,5 @@
 # Functions from homework assignments (including new ones created for this assignment)
-from funNew import *
-from datetime import date
+from funHW import *
 from time import sleep
 import json
 
@@ -24,11 +23,11 @@ def text_load(text, dots=3):
 def load_csv(target):
     text_load(f"Loading dataset {target}")
     if target == "fraudTrain":
-        fraudTrain = pd.read_csv("data/large/fraudTrain.csv")
+        fraudTrain = pd.read_csv("data/large/fraudTrain.csv", low_memory=False)
         fraudTrain['trans_date_trans_time'] = pd.to_datetime(fraudTrain['trans_date_trans_time'])
         return fraudTrain
     elif target == "fraudTest":
-        fraudTest = pd.read_csv("data/large/fraudTest.csv")
+        fraudTest = pd.read_csv("data/large/fraudTest.csv", low_memory=False)
         fraudTest['trans_date_trans_time'] = pd.to_datetime(fraudTest['trans_date_trans_time'])
         return fraudTest
     elif target == "fraudAll":
@@ -272,6 +271,10 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
     print("Goodbye!")
 
 if __name__ == "__main__":
+    print("--- Differently Private Credit Fraud Tool --- ")
+    sleep(DRAMTIC_EFFECT_PAUSE_LONG)
+    print()
     params = loadParams()
     df = load_csv(params["data_set"])
+    print()
     query_menu(df, epsilon=params["epsilon"], public_dates=params["public_dates"], public_merchants=params["public_merchants"])
