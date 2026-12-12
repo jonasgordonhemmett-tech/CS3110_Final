@@ -231,13 +231,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
         print("")
 
         sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
-        # if histified:
-        #     query = hist.apply(lambda x: post_process(do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name, tMerchants=tMerchants), positive = positive, doRound=doRound))
-        #     print("Query result:")
-        # else:
-        #     query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate, tMerchants=tMerchants)
-        #     query = post_process(query, positive=positive, doRound=doRound)
-        #     print("Query result: ", end="")
+
         try:
             if histified:
                 query = hist.apply(lambda x: post_process(do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name, tMerchants=tMerchants), positive = positive, doRound=doRound))
