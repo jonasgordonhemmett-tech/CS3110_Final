@@ -30,6 +30,8 @@ def max_of_col(df, column, epsilon, T=0):
 
     # Stops at the index of the first query with T People
     idx = above_threshold(queries=queries, df=df, T=T, epsilon=epsilon)
+    if idx is None or idx < 0:
+        return 0
     return r[idx]   
 
 
