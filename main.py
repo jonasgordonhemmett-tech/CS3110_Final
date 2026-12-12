@@ -271,7 +271,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
     print("Goodbye!")
 
 if __name__ == "__main__":
-    print("--- Differently Private Credit Fraud Tool --- ")
+    print("--- differentially Private Credit Fraud Tool --- ")
     sleep(DRAMTIC_EFFECT_PAUSE_LONG)
     print()
     params = loadParams()
