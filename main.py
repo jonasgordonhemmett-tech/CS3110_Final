@@ -8,17 +8,18 @@ DRAMTIC_EFFECT_PAUSE_SHORT = 0.125
 DRAMTIC_EFFECT_PAUSE_LONG = DRAMTIC_EFFECT_PAUSE_SHORT * 2.5
 
 
+# Adds dots after text, for loading screens
 def text_load(text, dots=3):
     print(text, end="")
 
-
-
     while dots > 0:
         sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
-        # Walrus operator assigns and checks in 1 line, pretty neat
+        # Walrus operator ':=' assigns and checks in the same line, pretty neat
+        # if (dots := dots - 1) Decrements the dots counter by 1 then  checks if it is greater than 0
         print(".", end=("" if (dots := dots - 1) else "\n"), flush=True)
     sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
 
+# Loads dataset from csv
 def load_csv(target):
     text_load(f"Loading dataset {target}")
     if target == "fraudTrain":
@@ -30,7 +31,7 @@ def load_csv(target):
         fraudTest['trans_date_trans_time'] = pd.to_datetime(fraudTest['trans_date_trans_time'])
         return fraudTest
     elif target == "fraudAll":
-        # Recursively calls itself to load the datasets 
+        # Recursively calls itself to load the datasets for fraudAll
         fraudTrain = load_csv("fraudTrain")
         fraudTest = load_csv("fraudTest")
         fraudAll = pd.concat([fraudTest, fraudTrain], axis=0)
