@@ -1,1 +1,6 @@
-{"name": "Alice", "active": true, "score": null}
+{
+    "data_set": "fraudAll", 
+    "epsilon": 5, 
+    "public_dates": true, 
+    "public_merchants": true
+}
