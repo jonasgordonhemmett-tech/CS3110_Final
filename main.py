@@ -22,20 +22,18 @@ def text_load(text, dots=3):
 # Loads dataset from csv
 def load_csv(target):
     text_load(f"Loading dataset {target}")
-    if target == "fraudTrain":
-        fraudTrain = pd.read_csv("data/large/fraudTrain.csv", low_memory=False)
-        fraudTrain['trans_date_trans_time'] = pd.to_datetime(fraudTrain['trans_date_trans_time'])
-        return fraudTrain
-    elif target == "fraudTest":
-        fraudTest = pd.read_csv("data/large/fraudTest.csv", low_memory=False)
-        fraudTest['trans_date_trans_time'] = pd.to_datetime(fraudTest['trans_date_trans_time'])
-        return fraudTest
-    elif target == "fraudAll":
-        # Recursively calls itself to load the datasets for fraudAll
-        fraudTrain = load_csv("fraudTrain")
-        fraudTest = load_csv("fraudTest")
-        fraudAll = pd.concat([fraudTest, fraudTrain], axis=0)
-        return fraudAll
+    try:
+        if target in ("fraudTrain", "fraudTest"):
+            df = pd.read_csv(f"data/large/{target}.csv", low_memory=False)
+            df['trans_date_trans_time'] = pd.to_datetime(df['trans_date_trans_time'])
+        elif target == "fraudAll":
+            df = pd.concat([load_csv("fraudTrain"), load_csv("fraudTest")], axis=0)
+        else:
+            raise Exception
+    except:
+        print(f"Invalid dataset: {target}!")
+    else:
+        return df
 
 # Loads parameters from json file
 
@@ -276,6 +274,8 @@ if __name__ == "__main__":
     print()
     params = loadParams()
     df = load_csv(params["data_set"])
+    if not df: exit()
     print()
+    
     sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
     query_menu(df, epsilon=params["epsilon"], public_dates=params["public_dates"], public_merchants=params["public_merchants"])
