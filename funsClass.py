@@ -43,10 +43,4 @@ def above_threshold(queries, df, T, epsilon):
             return idx
     return -1 # the index of the last element
 
-fraudTest = pd.read_csv("data/large/fraudTest.csv")
-fraudTest['trans_date_trans_time'] = pd.to_datetime(fraudTest['trans_date_trans_time'])
 
-fraudTrain = pd.read_csv("data/large/fraudTrain.csv")
-fraudTrain['trans_date_trans_time'] = pd.to_datetime(fraudTest['trans_date_trans_time'])
-
-fraudAll = pd.concat([fraudTest, fraudTrain], axis=0)

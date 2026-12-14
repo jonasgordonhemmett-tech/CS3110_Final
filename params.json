@@ -1,0 +1,6 @@
+{
+    "data_set": "fraudAll", 
+    "epsilon": 5, 
+    "public_dates": true, 
+    "public_merchants": true
+}

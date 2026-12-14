@@ -1,74 +1,48 @@
-from header import *
-import time
+# Functions from homework assignments (including new ones created for this assignment)
+from funHW import *
+from time import sleep
+import json
 
 # Uses the sleep function for dramatic
 DRAMTIC_EFFECT_PAUSE_SHORT = 0.1
 DRAMTIC_EFFECT_PAUSE_LONG = DRAMTIC_EFFECT_PAUSE_SHORT * 2.5
 
+
+# Adds dots after text, for loading screens
+def text_load(text, dots=3):
+    print(text, end="")
+
+    while dots > 0:
+        sleep(DRAMTIC_EFFECT_PAUSE_LONG)
+        # Walrus operator ':=' assigns and checks in the same line, pretty neat
+        # if (dots := dots - 1) Decrements the dots counter by 1 then  checks if it is greater than 0
+        print(".", end=("" if (dots := dots - 1) else "\n"), flush=True)
+    sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+
+# Loads dataset from csv
+def load_csv(target):
+    text_load(f"Loading dataset {target}")
+    try:
+        if target in ("fraudTrain", "fraudTest"):
+            df = pd.read_csv(f"data/large/{target}.csv", low_memory=False)
+            df['trans_date_trans_time'] = pd.to_datetime(df['trans_date_trans_time'])
+        elif target == "fraudAll":
+            df = pd.concat([load_csv("fraudTrain"), load_csv("fraudTest")], axis=0)
+        else:
+            raise Exception
+    except:
+        print(f"Invalid dataset: {target}!")
+    else:
+        return df
+
+# Loads parameters from json file
+
+def loadParams(path="params.json"):
+    with open(path, "r", encoding="utf-8") as file:
+        params = json.load(file)
+    return params
 # Functions from HW assignments
-def pick_b(epsilon, df, col, rg=range(1, 1000)):
-    def make_query(b):
-        def q(df):
-            # Return positive val if plateau is reached
-            sum1 = df[col].clip(lower=0, upper=b).sum() # sens of b, not 1
-            sum2 = df[col].clip(lower=0, upper=b-1).sum() # sens of b, not 1
-            return sum2 - sum1 # sens of 1, taking diff between 2 summations. 
-        return q
-    queries = [make_query(b) for b in rg]
-    b = above_threshold(queries, df,T=0, epsilon=epsilon)
-    return b
 
-
-def max_of_col(df, column, epsilon, T=0):
-    def make_query(b, column):
-        def q(df):
-            # Number of people greater than b
-            count = len(df[df[column] > b])
-
-            # above_threshold finds the first query that is above the treshold, so to find the first query below the threshold multiply the count by -1
-            # Values increase until they reach 0
-            count *= -1
-            return count
-        return q
-    r = [i ** 2 for i in range(1500)] 
-
-    queries = [make_query(b, column) for b in r]
-
-    # Stops at the index of the first query with T People
-    idx = above_threshold(queries=queries, df=df, T=T, epsilon=epsilon)
-    return r[idx]   
-
-
-# New functions
-def do_noisy_col_sum(df, col, epsilon, rg=range(1, 1000)):
-    epsilon_i = epsilon/2
-    b = rg[pick_b(epsilon_i, df, col, rg)]
-    noisy_sum = laplace_mech(df[col].clip(lower=0, upper=b).sum(), b, epsilon_i)
-    return noisy_sum
-
-def do_noisy_len(df, epsilon):
-    true_len = len(df)
-    noisy_len = laplace_mech(true_len, 1, epsilon)
-    return noisy_len
-
-def do_noisy_col_count(df, col, epsilon):
-    True_count = len(df[df[col] != 0])
-    noisy_count = laplace_mech(True_count, 1, epsilon)
-    return noisy_count
-
-    
-def do_noisy_col_avg(df, col, epsilon, rg=range(1, 1000)):
-    epsilon_i = epsilon/2
-
-    noisy_sum = do_noisy_col_sum(df, col, epsilon_i, rg)
-    noisy_count = do_noisy_col_count(df, col, epsilon_i)
-    noisy_avg = noisy_sum / noisy_count
-    
-    return noisy_avg
-
-def do_noisy_col_max(df, col, epsilon):
-    noisy_max = max_of_col(df, col, epsilon)
-    return noisy_max
 
 # public_dates lets you control whether or not the dates in the data are public info 
 def confirm_date(df, date, public_dates=True, min_date=None):
@@ -164,13 +138,20 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
     
     epsilon_i = epsilon / num_runs_choice
 
-    time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+    sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+    ops =[""]
     while num_runs_choice > 0:
-        ops = ["merchant", "date", ""]
+        allowGroup = public_dates or public_merchants
+
+        if public_merchants:
+            ops.insert(0, "merchant")
+        if public_dates:
+            ops.insert(1, "dates")
+        # ops = ["merchant", "date", ""]
         histified  = False
         
-        time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
-        while True:
+        sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+        while allowGroup:
             group_choice = input(f"What would you like to groupby ({', '.join(ops) }blank for no groupby): ")
             if group_choice in ops:
                 break
@@ -178,7 +159,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
         if group_choice == "date":
             histified  = True
             ops = ["day", "week", "month", "year"]
-            time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+            sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
             while True:
                 group_choice = input(f"What would you like to groupby ({', '.join(ops) }): ")
                 
@@ -193,7 +174,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
 
         tDate = {"first": None, "second": None}
         for d in tDate:
-            time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+            sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
             while True:
                 date_choice = input(f"Filter by {d} date (mm/dd/yy, blank to skip): ")
                 if date_choice == "":
@@ -208,9 +189,9 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
                     print("Invalid Date!")
 
         tMerchants = []
-        time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+        sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
         while True:
-            merchant_choice = input(f"Filter by merchant (add merchant name, blank to skip): ")
+            merchant_choice = input(f"Filter by merchant (add merchant name, blank to {'continue' if len(tMerchants) else 'skip'}): ")
             if merchant_choice == "":
                 break
             merchant_choice = confirm_merchant(df, merchant_choice, public_merchants=public_merchants)
@@ -221,7 +202,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
                 print("Invalid merchant!")
 
         ops = ["amt", "is_fraud"]
-        time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+        sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
         while True:
             col_choice = input(f"What column would you like to look at ({', '.join(ops)}): ")
             if col_choice in ops:
@@ -233,7 +214,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
         elif col_choice == "is_fraud":
             ops = ["avg", "count"]
 
-        time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+        sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
         while True:
             fun_choice = input(f"What function would you like to use ({', '.join(ops)}): ")
             if fun_choice in ops:
@@ -248,26 +229,32 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
             doRound = True
         num_runs_choice -= 1
         print("")
-        time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
-        if histified:
-            query = hist.apply(lambda x: post_process(do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name, tMerchants=tMerchants), positive = positive, doRound=doRound))
-            print("Query result:")
+
+        sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+
+        try:
+            if histified:
+                query = hist.apply(lambda x: post_process(do_noisy_query(x, epsilon_i, col_choice, fun_choice, tDate=tDate, groupCol=x.name, tMerchants=tMerchants), positive = positive, doRound=doRound))
+                print("Query result:")
+            else:
+                query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate, tMerchants=tMerchants)
+                query = post_process(query, positive=positive, doRound=doRound)
+                print("Query result: ", end="")
+                
+            sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+        except:
+            print("An error has occured, your query could not be completed!")
         else:
-            query = do_noisy_query(df, epsilon_i, col_choice, fun_choice, tDate=tDate, tMerchants=tMerchants)
-            query = post_process(query, positive=positive, doRound=doRound)
-            print("Query result: ", end="")
-            
-        time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
-        print(query)
-        print("")
+            print(query)
+            print("")
 
         if num_runs_choice > 0:
-            time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+            sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
 
-            print(f"You have {num_runs_choice} quer{"y" if num_runs_choice == 1 else "ies"} remaining")
+            print(f"You have {num_runs_choice} quer{'y' if num_runs_choice == 1 else 'ies'} remaining")
 
             ops = ["exit", ""]
-            time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+            sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
             while True:
                 exit_choice = input(f"What would you like to exit early ({', '.join(ops) }blank to continue): ")
                 if exit_choice in ops:
@@ -279,21 +266,17 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
     if num_runs_choice <= 0:
         print("You are out of queries")
 
-    time.sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+    sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
     print("Goodbye!")
 
 if __name__ == "__main__":
-    # Database used
-    data_set = fraudAll
+    print("--- differentially Private Fraud Prevention Tool --- ")
+    sleep(DRAMTIC_EFFECT_PAUSE_LONG)
+    print()
+    params = loadParams()
+    df = load_csv(params["data_set"])
+    if df is None: exit()
+    print()
 
-    # epsilon budget
-    epsilon = 5
-
-    # Tells the user if their input dates exist in the data
-    public_dates = True
-
-    # Tells the user if their input merchants exist in the data
-    public_merchants = True
-
-    # Launches program
-    query_menu(data_set, epsilon=epsilon, public_dates=public_dates, public_merchants=public_merchants)
+    sleep(DRAMTIC_EFFECT_PAUSE_SHORT)
+    query_menu(df, epsilon=params["epsilon"], public_dates=params["public_dates"], public_merchants=params["public_merchants"])
