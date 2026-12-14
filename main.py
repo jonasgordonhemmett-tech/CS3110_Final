@@ -146,7 +146,7 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
         if public_merchants:
             ops.insert(0, "merchant")
         if public_dates:
-            ops.insert(1, "dates")
+            ops.insert(1, "date")
         # ops = ["merchant", "date", ""]
         histified  = False
         
@@ -194,8 +194,12 @@ def query_menu(df, epsilon=1, public_merchants=True, public_dates=True):
             merchant_choice = input(f"Filter by merchant (add merchant name, blank to {'continue' if len(tMerchants) else 'skip'}): ")
             if merchant_choice == "":
                 break
+            if not merchant_choice.startswith("fraud_"):
+                merchant_choice = "fraud_" + merchant_choice
+
             merchant_choice = confirm_merchant(df, merchant_choice, public_merchants=public_merchants)
 
+            
             if merchant_choice:
                 tMerchants.append(merchant_choice)
             else:
