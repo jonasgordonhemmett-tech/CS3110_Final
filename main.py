@@ -1,5 +1,4 @@
 from header import *
-from datetime import date
 import time
 
 # Uses the sleep function for dramatic
